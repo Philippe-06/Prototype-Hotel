@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>Hotel Bénin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        :root { --gold: #c6a13e; --dark: #1a2a2f; --light-bg: #fefaf5; --shadow: 0 12px 28px rgba(0,0,0,0.08); }
+        body { background: var(--light-bg); color: #1e2a2e; scroll-behavior: smooth; }
+        .container { width: 92%; max-width: 1280px; margin: 0 auto; padding: 0 12px; }
+        
+        header {
+            background: rgba(26,42,47,0.96);
+            backdrop-filter: blur(8px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+        }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
+        .logo { font-size: 1.7rem; font-weight: bold; color: var(--gold); }
+        .logo span { color: white; font-weight: normal; }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+            align-items: center;
+        }
+        .nav-menu li a { color: white; text-decoration: none; font-weight: 500; font-size: 1rem; transition: 0.2s; }
+        .nav-menu li a:hover { color: var(--gold); }
+        .admin-nav-btn {
+            background: var(--gold);
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border: none;
+            color: #1e2a2e;
+        }
+        .hamburger, .close-menu { display: none; font-size: 1.8rem; color: white; cursor: pointer; }
+        
+        @media (max-width: 768px) {
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 75%;
+                max-width: 320px;
+                height: 100vh;
+                background: #1a2a2f;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 35px;
+                transition: 0.3s ease-in-out;
+                z-index: 1100;
+                box-shadow: -5px 0 20px rgba(0,0,0,0.3);
+                padding: 80px 20px;
+            }
+            .nav-menu.active { right: 0; }
+            .hamburger { display: block; }
+            .close-menu { display: block; position: absolute; top: 20px; right: 25px; font-size: 1.8rem; color: white; cursor: pointer; }
+            .nav-menu li a { font-size: 1.2rem; }
+        }
+        
+        .hero { margin-top: 74px; height: 70vh; position: relative; overflow: hidden; }
+        .slide { position: absolute; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: opacity 1s ease; }
+        .slide.active { opacity: 1; }
+        .hero-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; text-align: center; z-index: 2; }
+        .hero-text h1 { font-size: 2.6rem; color: white; text-shadow: 2px 2px 12px black; }
+        .btn { background: var(--gold); color: #1e2a2e; padding: 12px 28px; border-radius: 40px; font-weight: bold; cursor: pointer; display: inline-block; margin-top: 20px; text-decoration: none; border: none; }
+        section { padding: 60px 0; }
+        .section-title { text-align: center; font-size: 2rem; color: var(--dark); margin-bottom: 40px; }
+        .section-title::after { content: ''; width: 70px; height: 3px; background: var(--gold); display: block; margin: 12px auto 0; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .card { background: white; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); transition: transform 0.2s; cursor: pointer; }
+        .card:hover { transform: translateY(-5px); }
+        .card-img { height: 200px; background-size: cover; background-position: center; }
+        .card-body { padding: 20px; }
+        .price { color: var(--gold); font-weight: bold; font-size: 1.1rem; margin-top: 10px; }
+        .reserve-form { background: white; padding: 30px; border-radius: 28px; max-width: 800px; margin: auto; box-shadow: var(--shadow); }
+        input, select, textarea { width: 100%; padding: 12px; border-radius: 14px; border: 1px solid #ddd; margin-bottom: 15px; }
+        footer { background: #0f1c21; color: #ccc; padding: 40px 0 20px; margin-top: 40px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px; margin-bottom: 30px; }
+        .payment-icons { display: flex; justify-content: center; gap: 25px; font-size: 2rem; margin: 15px 0; flex-wrap: wrap; }
+        .payment-icons i { color: white; }
+        .payment-text { text-align: center; font-size: 0.9rem; margin-top: 5px; color: var(--gold); font-weight: bold; }
+        .social-icons a { color: white; font-size: 1.8rem; margin: 0 10px; transition: 0.2s; }
+        .social-icons a:hover { color: var(--gold); }
+        .legal-text { font-size: 0.75rem; text-align: center; border-top: 1px solid #2c3e2f; padding-top: 20px; margin-top: 20px; line-height: 1.5; }
+        .manager-img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); }
+        .detail-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; overflow-y: auto; justify-content: center; align-items: center; }
+        .detail-content { background: white; max-width: 800px; margin: 40px auto; border-radius: 32px; padding: 25px; }
+        .custom-notif { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; border-radius: 28px; padding: 25px; max-width: 450px; text-align: center; z-index: 5000; box-shadow: 0 20px 40px rgba(0,0,0,0.3); border-top: 8px solid var(--gold); display: none; flex-direction: column; gap: 15px; }
+        .custom-notif button { background: var(--gold); border: none; padding: 10px 25px; border-radius: 40px; font-weight: bold; cursor: pointer; }
+        .menu-category { background: white; border-radius: 24px; padding: 20px; margin-bottom: 20px; }
+        .menu-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+        .toast-notif { position: fixed; bottom: 20px; right: 20px; background: #1a2a2f; color: var(--gold); padding: 12px 20px; border-radius: 50px; z-index: 3000; display: none; }
+        
+        /* Styles pour la page Admin intégrée */
+        .admin-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 10000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .admin-overlay.active { display: block; }
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #eef2f5;
+            border-radius: 30px;
+            padding: 20px;
+        }
+        .admin-header {
+            background: linear-gradient(135deg, #1e2a3a, #0f1724);
+            color: white;
+            padding: 20px;
+            border-radius: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .close-admin {
+            background: #e74c3c;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-top: 5px solid var(--gold);
+        }
+        .rooms-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .room-badge {
+            display: inline-block;
+            margin: 5px;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .room-badge.occupied { background: #e74c3c; color: white; }
+        .room-badge.free { background: #27ae60; color: white; }
+        .res-card {
+            border-left: 5px solid var(--gold);
+            margin: 10px 0;
+            padding: 12px;
+            background: #fffaf0;
+            border-radius: 16px;
+        }
+        .admin-login-box {
+            background: white;
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            border-radius: 28px;
+            text-align: center;
+        }
+        .admin-login-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 40px;
+            border: 1px solid #ddd;
+        }
+        @media (max-width: 768px) { .hero-text h1 { font-size: 1.8rem; } .hero { height: 50vh; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo">HOTEL <span>BÉNIN</span></div>
+        <div class="hamburger"><i class="fas fa-bars"></i></div>
+        <ul class="nav-menu">
+            <div class="close-menu"><i class="fas fa-times"></i></div>
+            <li><a href="#accueil">Accueil</a></li>
+            <li><a href="#histoire">Histoire</a></li>
+            <li><a href="#chambres">Chambres</a></li>
+            <li><a href="#restaurant">Restaurant</a></li>
+            <li><a href="#reservation">Réserver</a></li>
+            <li><a href="#gerants">Gérants</a></li>
+            <li><a href="#localisation">Localisation</a></li>
+            <li><button class="admin-nav-btn" id="openAdminBtn"><i class="fas fa-chart-line"></i> Admin</button></li>
+        </ul>
+    </div>
+</header>
+
+<!-- OVERLAY ADMIN (intégré dans la page, pas de popup !) -->
+<div id="adminOverlay" class="admin-overlay">
+    <div class="admin-container">
+        <div class="admin-header">
+            <h2><i class="fas fa-chart-line"></i> Dashboard Hôtel Bénin</h2>
+            <button class="close-admin" id="closeAdminBtn"><i class="fas fa-times"></i> Fermer</button>
+        </div>
+        <div id="adminContent">
+            <!-- Le contenu admin sera chargé ici après connexion -->
+        </div>
+    </div>
+</div>
+
+<!-- HERO SLIDER -->
+<section class="hero" id="accueil">
+    <div class="slideshow"><div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200');"></div><div class="slide" style="background-image: url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1200');"></div><div class="slide" style="background-image: url('https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=1200');"></div></div>
+    <div class="hero-overlay"><div class="hero-text"><h1>Hotel Bénin</h1><p>Luxe, authenticité et hospitalité ouest-africaine</p><a href="#reservation" class="btn">Réserver maintenant</a></div></div>
+</section>
+
+<main class="container">
+    <section id="histoire"><h2 class="section-title">Notre Histoire</h2><div style="display:flex;flex-wrap:wrap;gap:30px"><img src="https://images.unsplash.com/photo-1584132967336-21c5ce868a37?w=600" style="flex:1;border-radius:28px;width:100%"><div style="flex:1.5"><p>Fondé en 1998, Hotel Bénin incarne le mariage entre tradition béninoise et modernité. Rénové en 2024, il offre un cadre exceptionnel.</p></div></div></section>
+
+    <section id="chambres"><h2 class="section-title">Nos Chambres & Suites</h2><div class="grid-3" id="roomsGrid"></div></section>
+
+    <section id="restaurant"><h2 class="section-title">Restaurant "La Lagune"</h2><div class="grid-3"><div class="card" id="restaurantMenuCard"><div class="card-img" style="background-image:url('https://images.unsplash.com/photo-1559339352-11d035aa65de?w=500')"></div><div class="card-body"><h3>🍽️ Découvrir la carte</h3><p>Plats africains, vins & champagne</p><button class="btn" id="showMenuBtn" style="margin-top:10px">Voir le menu</button></div></div><div class="card"><div class="card-img" style="background-image:url('https://images.unsplash.com/photo-1560272564-c83b66b1ad12?w=500')"></div><div class="card-body"><h3>🏊 Piscine à débordement</h3><p>Pool-bar, serviettes fournies</p></div></div><div class="card"><div class="card-img" style="background-image:url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=500')"></div><div class="card-body"><h3>🎵 Soirées Live</h3><p>Tous les vendredis</p></div></div></div></section>
+
+    <section id="reservation"><h2 class="section-title">Réserver une chambre</h2><div class="reserve-form"><form id="publicReservationForm"><input type="text" id="clientName" placeholder="Nom complet *" required><input type="email" id="clientEmail" placeholder="Email *" required><input type="tel" id="clientPhone" placeholder="Téléphone *" required><select id="roomType" required><option value="">Type chambre</option><option value="Économique">Économique - 45 000 FCFA/nuit ou 6 000 FCFA/heure</option><option value="Deluxe">Deluxe - 75 000 FCFA/nuit ou 10 000 FCFA/heure</option><option value="Suite Présidentielle">Suite Présidentielle - 150 000 FCFA/nuit ou 20 000 FCFA/heure</option></select>
+            <select id="reservationType" required><option value="nuit">Nuitée (check-in 14h, check-out 12h le lendemain)</option><option value="heure">Location à l'heure (entrez date/heure début et durée)</option></select>
+            <div id="nuitFields"><input type="date" id="checkinDate" placeholder="Date d'arrivée"></div>
+            <div id="heureFields" style="display:none"><input type="datetime-local" id="startDateTime" placeholder="Début (jour et heure)"><input type="number" id="nbHours" min="1" step="1" placeholder="Nombre d'heures (min 1h)"><span id="estimatedPrice" style="color:var(--gold); font-weight:bold; display:block; margin-bottom:10px"></span></div>
+            <textarea id="notes" placeholder="Demandes spéciales"></textarea><button type="submit" class="btn" style="width:100%">Confirmer réservation</button></form></div></section>
+
+    <section id="gerants"><h2 class="section-title">Nos Gérants</h2><div class="grid-3" style="text-align:center"><div><img class="manager-img" src="https://randomuser.me/api/portraits/women"><h3>Mme A. Zinsou</h3><p>Directrice générale</p></div><div><img class="manager-img" src="https://randomuser.me/api/portraits/men/3"><h3>M. J. Adjevi</h3><p>Responsable Hébergement</p></div><div><img class="manager-img" src="https://randomuser.me/api/portraits/wome"><h3>Mme F. Akoué</h3><p>Chef exécutif</p></div></div></section>
+
+    <section id="localisation"><h2 class="section-title">Nous trouver</h2><div style="border-radius:24px;overflow:hidden;height:350px"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3965.234567!2d2.426789!3d6.367890!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMjInMDQuNCJOIDLCsDI1JzM2LjQiRQ!5e0!3m2!1sfr!2sbj!4v1650000000000" width="100%" height="100%" style="border:0;" allowfullscreen loading="lazy"></iframe></div><p style="margin-top:12px; text-align:center"><i class="fas fa-map-marker-alt"></i> Boulevard de la Marina, Cotonou, Bénin</p></section>
+</main>
+
+<footer>
+    <div class="container">
+        <div class="footer-grid">
+            <div><h4>Hotel Bénin</h4><p>+229 61 23 45 67<br>contact@hotelbenin.bj<br>Boulevard de la Marina, Cotonou</p></div>
+            <div><h4>Moyens de paiement</h4><div class="payment-icons"><i class="fab fa-cc-visa"></i><i class="fab fa-cc-mastercard"></i><i class="fas fa-mobile-alt"></i><i class="fas fa-money-bill-wave"></i></div><div class="payment-text">Momo, Cartes bancaires, Espèces</div></div>
+            <div><h4>Suivez-nous</h4><div class="social-icons"><a href="#"><i class="fab fa-facebook"></i></a><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-whatsapp"></i></a></div></div>
+            <div><h4>Informations légales</h4><p>N° Immatriculation: RCCM 2025-B-0042<br>N° IFU: 3202500123456<br>Hébergeur: DataCenter Bénin SA</p></div>
+        </div>
+        <div class="legal-text">
+            <p>📜 <strong>Conformité au Code du Numérique du Bénin (Loi n°2017-20 du 20 avril 2018)</strong> — Déclaration CNIL Bénin enregistrée sous le numéro 2025-0012. Conformément à la délibération n°2020-01/APN de l'ARCEP, nous vous informons de notre politique de protection des données personnelles.</p>
+            <p style="margin-top: 10px;">© 2025 Hotel Bénin – Tous droits réservés.</p>
+        </div>
+    </div>
+</footer>
+
+<div id="detailModal" class="detail-modal"><div class="detail-content" id="detailContent"></div></div>
+<div id="menuModal" class="detail-modal"><div class="detail-content" id="menuFullContent"></div></div>
+<div id="customNotification" class="custom-notif"><p id="notifMessage"></p><button id="closeNotifBtn">Bien ✔️</button></div>
+<div id="toastMsg" class="toast-notif"></div>
+
+<script>
+    // Configuration des chambres
+    let roomsConfig = { 
+        "Économique": { count: 15, prefix: "ECO", basePriceNuit: 45000, basePriceHeure: 6000 },
+        "Deluxe": { count: 12, prefix: "DLX", basePriceNuit: 75000, basePriceHeure: 10000 },
+        "Suite Présidentielle": { count: 5, prefix: "STE", basePriceNuit: 150000, basePriceHeure: 20000 }
+    };
+    let allRooms = [];
+    let reservations = [];
+    let adminChart = null;
+    
+    function initRoomsFromConfig() {
+        allRooms = [];
+        for(let [type, data] of Object.entries(roomsConfig)) {
+            for(let i=1; i<=data.count; i++) {
+                allRooms.push({ number: `${data.prefix}${i}`, type: type, occupied: false, currentClient: null, currentReservationId: null });
+            }
+        }
+        saveRoomsToLocal();
+    }
+    function saveRoomsToLocal() { localStorage.setItem("hotelBenin_allRooms", JSON.stringify(allRooms)); }
+    function loadRoomsFromLocal() { let stored = localStorage.getItem("hotelBenin_allRooms"); if(stored) allRooms = JSON.parse(stored); else initRoomsFromConfig(); }
+    function saveReservations() { localStorage.setItem("hotelBenin_reservations", JSON.stringify(reservations)); }
+    function loadReservations() { let r = localStorage.getItem("hotelBenin_reservations"); reservations = r ? JSON.parse(r) : []; }
+    
+    function updateOccupancy() {
+        allRooms.forEach(r => { r.occupied = false; r.currentClient = null; r.currentReservationId = null; });
+        const now = new Date();
+        reservations.forEach(res => {
+            if(res.status !== "confirmed") return;
+            let isActive = false;
+            if(res.typeRes === "nuit") {
+                let checkinDate = new Date(res.checkinDate);
+                let checkoutDate = new Date(res.checkoutDate);
+                if(now >= checkinDate && now <= checkoutDate) isActive = true;
+            } else if(res.typeRes === "heure") {
+                let start = new Date(res.startTime);
+                let end = new Date(res.endTime);
+                if(now >= start && now <= end) isActive = true;
+            }
+            if(isActive) {
+                let room = allRooms.find(r => r.number === res.roomNumber);
+                if(room) { room.occupied = true; room.currentClient = res.clientName; room.currentReservationId = res.id; }
+            }
+        });
+        saveRoomsToLocal();
+    }
+    
+    function getFreeRoomByType(type) { return allRooms.find(r => r.type === type && !r.occupied); }
+    
+    function showCenteredNotif(msg) { 
+        let notif = document.getElementById("customNotification"); 
+        document.getElementById("notifMessage").innerHTML = msg; 
+        notif.style.display = "flex"; 
+        document.getElementById("closeNotifBtn").onclick = () => { notif.style.display = "none"; }; 
+    }
+    function showToast(msg) { let t = document.getElementById("toastMsg"); t.innerText = msg; t.style.display = "block"; setTimeout(()=>t.style.display="none",4000); }
+    
+    function addReservation(data) {
+        let freeRoom = getFreeRoomByType(data.roomType);
+        if(!freeRoom) { showCenteredNotif("❌ Désolé, aucune chambre disponible pour ce type actuellement."); return false; }
+        let newRes = { id: Date.now(), ...data, roomNumber: freeRoom.number, status: "confirmed", createdAt: new Date().toISOString() };
+        reservations.push(newRes);
+        saveReservations();
+        updateOccupancy();
+        let detailsMsg = `✅ Réservation confirmée pour ${data.clientName}<br>🏨 Chambre: ${freeRoom.number} (${data.roomType})<br>📅 ${data.typeRes === "nuit" ? `Nuitée du ${data.checkinDate} au ${data.checkoutDate}` : `Début: ${new Date(data.startTime).toLocaleString()} pour ${data.durationHours} heure(s) - Fin: ${new Date(data.endTime).toLocaleString()}`}<br>📞 Merci !`;
+        showCenteredNotif(detailsMsg);
+        showToast(`🔔 Nouvelle réservation: ${data.clientName} - Chambre ${freeRoom.number}`);
+        refreshAdminUI();
+        return true;
+    }
+    
+    const roomsDataDisplay = [
+        {type:"Économique", img:"https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=500", desc:"Confortable, clim, salle de bain."},
+        {type:"Deluxe", img:"https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=500", desc:"Vue piscine, terrasse."},
+        {type:"Suite Présidentielle", img:"https://images.unsplash.com/photo-1582719500951-71d9d6b7c8f9?w=500", desc:"Jacuzzi, majordome."}
+    ];
+    function renderRooms() { 
+        let grid = document.getElementById("roomsGrid"); 
+        grid.innerHTML = roomsDataDisplay.map((r,idx)=>`<div class="card" data-roomidx="${idx}"><div class="card-img" style="background-image:url('${r.img}')"></div><div class="card-body"><h3>${r.type}</h3><p>${r.desc}</p><div class="price">Nuit: ${roomsConfig[r.type].basePriceNuit} FCFA | Heure: ${roomsConfig[r.type].basePriceHeure} FCFA</div></div></div>`).join(''); 
+        document.querySelectorAll('.card[data-roomidx]').forEach(card=>{ card.addEventListener('click',()=>{ let i = card.dataset.roomidx; let room = roomsDataDisplay[i]; document.getElementById("detailContent").innerHTML = `<h2>${room.type}</h2><img src="${room.img}" style="width:100%; border-radius:24px"><p>${room.desc}</p><button onclick="closeDetail()" class="btn">Fermer</button>`; document.getElementById("detailModal").style.display="flex"; }); }); 
+    }
+    window.closeDetail = ()=> document.getElementById("detailModal").style.display="none";
+    
+    function buildMenuHTML() { 
+        return `<h2 style="color:var(--gold)">🍽️ Carte Restaurant La Lagune</h2>
+        <div class="menu-category"><h3>Plats traditionnels</h3><div class="menu-item"><span>Poulet Yassa</span><span>8 500 FCFA</span></div><div class="menu-item"><span>Riz gras poisson</span><span>7 000 FCFA</span></div></div>
+        <div class="menu-category"><h3>Vins & Champagne</h3><div class="menu-item"><span>Champagne Moët</span><span>55 000 FCFA</span></div><div class="menu-item"><span>Vin Rouge Baron</span><span>15 000 FCFA</span></div></div>
+        <div class="menu-category"><h3>Cocktails & Boissons</h3><div class="menu-item"><span>Mojito</span><span>5 000 FCFA</span></div><div class="menu-item"><span>Jus de bissap</span><span>2 000 FCFA</span></div></div>
+        <button class="btn" onclick="closeMenuModal()">Fermer</button>`; 
+    }
+    document.getElementById("showMenuBtn")?.addEventListener("click",()=>{ document.getElementById("menuFullContent").innerHTML = buildMenuHTML(); document.getElementById("menuModal").style.display="flex"; });
+    window.closeMenuModal = ()=> document.getElementById("menuModal").style.display="none";
+    
+    // Formulaire réservation
+    const reservationType = document.getElementById("reservationType");
+    const nuitFields = document.getElementById("nuitFields");
+    const heureFields = document.getElementById("heureFields");
+    const roomTypeSelect = document.getElementById("roomType");
+    const nbHoursInput = document.getElementById("nbHours");
+    const estimatedSpan = document.getElementById("estimatedPrice");
+    
+    reservationType.addEventListener("change", function() {
+        if(this.value === "nuit") { nuitFields.style.display = "block"; heureFields.style.display = "none"; document.getElementById("checkinDate").required = true; }
+        else { nuitFields.style.display = "none"; heureFields.style.display = "block"; document.getElementById("checkinDate").required = false; updateHourEstimate(); }
+    });
+    function updateHourEstimate() { let room = roomTypeSelect.value; let hours = parseInt(nbHoursInput.value) || 0; if(room && reservationType.value === "heure" && hours>=1) { let price = roomsConfig[room]?.basePriceHeure * hours; estimatedSpan.innerText = `💰 Tarif estimé: ${price} FCFA pour ${hours} heure(s)`; } else { estimatedSpan.innerText = ""; } }
+    roomTypeSelect.addEventListener("change", updateHourEstimate);
+    nbHoursInput.addEventListener("input", updateHourEstimate);
+    
+    document.getElementById("publicReservationForm").addEventListener("submit",(e)=>{ e.preventDefault();
+        let clientName=document.getElementById("clientName").value, email=document.getElementById("clientEmail").value, phone=document.getElementById("clientPhone").value, roomType=document.getElementById("roomType").value, typeRes=document.getElementById("reservationType").value, notes=document.getElementById("notes").value;
+        if(!clientName||!email||!phone||!roomType) return alert("Veuillez remplir tous les champs");
+        if(typeRes === "nuit") {
+            let checkinDate = document.getElementById("checkinDate").value;
+            if(!checkinDate) return alert("Choisissez une date d'arrivée");
+            let checkoutDateObj = new Date(checkinDate); checkoutDateObj.setDate(checkoutDateObj.getDate()+1);
+            let checkoutDate = checkoutDateObj.toISOString().slice(0,10);
+            addReservation({ clientName, email, phone, roomType, typeRes, checkinDate, checkoutDate, notes });
+            e.target.reset();
+        } else {
+            let start = document.getElementById("startDateTime").value;
+            let hours = parseInt(document.getElementById("nbHours").value);
+            if(!start || !hours || hours<1) return alert("Date/heure début et durée valides requises");
+            let startTime = new Date(start).toISOString();
+            let endTimeObj = new Date(start); endTimeObj.setHours(endTimeObj.getHours()+hours);
+            let endTime = endTimeObj.toISOString();
+            addReservation({ clientName, email, phone, roomType, typeRes, startTime, endTime, durationHours: hours, notes });
+            e.target.reset();
+        }
+    });
+    
+    // ADMIN UI (intégrée dans la page)
+    function refreshAdminUI() {
+        let contentDiv = document.getElementById("adminContent");
+        let free = allRooms.filter(r=>!r.occupied).length;
+        let occupied = allRooms.filter(r=>r.occupied).length;
+        let totalConfirmed = reservations.filter(r=>r.status==="confirmed").length;
+        let now = new Date();
+        let futureRes = reservations.filter(r=>r.status==="confirmed" && ((r.typeRes==="nuit" && new Date(r.checkinDate) > now) || (r.typeRes==="heure" && new Date(r.startTime) > now))).length;
+        
+        let roomsHtml = `<div class="stats-grid">
+            <div class="stat-card"><h3>Total chambres</h3><p>${allRooms.length}</p></div>
+            <div class="stat-card"><h3>Occupées</h3><p>${occupied}</p></div>
+            <div class="stat-card"><h3>Libres</h3><p>${free}</p></div>
+            <div class="stat-card"><h3>Réservations totales</h3><p>${totalConfirmed}</p></div>
+            <div class="stat-card"><h3>À venir</h3><p>${futureRes}</p></div>
+        </div>
+        <div class="rooms-panel"><h3>📋 État des chambres</h3><div id="roomsStatusList">${allRooms.map(r=>`<span class="room-badge ${r.occupied?'occupied':'free'}">${r.number} (${r.type}) ${r.occupied?'👤 '+r.currentClient:'Libre'}</span>`).join('')}</div></div>
+        <div class="rooms-panel"><h3>✅ Réservations confirmées</h3><div id="reservationsList">${reservations.filter(r=>r.status==="confirmed").map(r=>`<div class="res-card"><strong>${r.clientName}</strong> - Chambre ${r.roomNumber} (${r.roomType})<br>📞 ${r.email} | ${r.phone}<br>📅 ${r.typeRes==="nuit"? "Nuit: "+r.checkinDate+" → "+r.checkoutDate : "Heure: début "+new Date(r.startTime).toLocaleString()+" pour "+r.durationHours+"h"}</div>`).join('') || "<p>Aucune</p>"}</div></div>
+        <div class="rooms-panel"><h3>⏳ Réservations à venir</h3><div id="pendingList">${reservations.filter(r=>r.status==="confirmed" && ((r.typeRes==="nuit" && new Date(r.checkinDate) > new Date()) || (r.typeRes==="heure" && new Date(r.startTime) > new Date()))).map(r=>`<div class="res-card">⏳ ${r.clientName} - Chambre ${r.roomNumber} - Début: ${r.typeRes==="nuit"?r.checkinDate:new Date(r.startTime).toLocaleString()}</div>`).join('') || "<p>Aucune</p>"}</div></div>
+        <canvas id="adminChart" style="max-height:250px; margin-top:20px"></canvas>
+        <button id="resetAllDataBtn" style="background:#e67e22; color:white; border:none; padding:10px 20px; border-radius:40px; margin-top:20px; cursor:pointer">🔄 Réinitialiser toutes données</button>`;
+        
+        contentDiv.innerHTML = roomsHtml;
+        
+        // Graphique
+        let ctx = document.getElementById('adminChart')?.getContext('2d');
+        if(ctx) {
+            if(adminChart) adminChart.destroy();
+            adminChart = new Chart(ctx, { type: 'bar', data: { labels: ['Libres', 'Occupées'], datasets: [{ data: [free, occupied], backgroundColor: ['#27ae60', '#e74c3c'] }] } });
+        }
+        
+        document.getElementById("resetAllDataBtn")?.addEventListener("click", () => {
+            if(confirm("Réinitialiser toutes les données ?")) {
+                localStorage.clear();
+                initRoomsFromConfig();
+                reservations = [];
+                saveReservations();
+                updateOccupancy();
+                refreshAdminUI();
+                showToast("Toutes les données ont été réinitialisées");
+            }
+        });
+    }
+    
+    // Ouverture Admin avec mot de passe
+    document.getElementById("openAdminBtn")?.addEventListener("click", () => {
+        let pwd = prompt("🔐 Accès administrateur - Mot de passe:");
+        if(pwd === "Admin123") {
+            refreshAdminUI();
+            document.getElementById("adminOverlay").classList.add("active");
+        } else if(pwd !== null) {
+            alert("Mot de passe incorrect. Accès refusé.");
+        }
+    });
+    
+    document.getElementById("closeAdminBtn")?.addEventListener("click", () => {
+        document.getElementById("adminOverlay").classList.remove("active");
+    });
+    
+    // Menu Hamburger
+    document.querySelector('.hamburger').onclick = () => document.querySelector('.nav-menu').classList.add('active');
+    document.querySelector('.close-menu').onclick = () => document.querySelector('.nav-menu').classList.remove('active');
+    document.querySelectorAll('.nav-menu li a').forEach(l=> l.addEventListener('click',()=> document.querySelector('.nav-menu').classList.remove('active')));
+    
+    // Slider
+    let slideIndex=0, slides = document.querySelectorAll('.slide');
+    function nextSlide(){ slides[slideIndex].classList.remove('active'); slideIndex=(slideIndex+1)%slides.length; slides[slideIndex].classList.add('active'); }
+    setInterval(nextSlide,5000);
+    
+    // Initialisation
+    loadRoomsFromLocal(); loadReservations(); updateOccupancy(); renderRooms();
+    setInterval(()=>{ updateOccupancy(); if(document.getElementById("adminOverlay").classList.contains("active")) refreshAdminUI(); }, 4000);
+</script>
+</body>
+</html>
